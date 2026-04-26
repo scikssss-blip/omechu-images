@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오메추 이미지 설정</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#111; color:#f0f0f0; font-family:'Apple SD Gothic Neo',sans-serif; padding:16px 16px 80px; }
+h1 { font-size:18px; margin-bottom:4px; color:#ff4757; }
+.desc { font-size:12px; color:#888; margin-bottom:4px; line-height:1.7; }
+.safe-badge { display:inline-block; background:rgba(6,214,160,0.15); border:1px solid #06d6a0; border-radius:20px; padding:3px 10px; font-size:11px; color:#06d6a0; margin-bottom:12px; }
+.stats { font-size:12px; color:#ff4757; font-weight:700; margin-bottom:12px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+.card { background:#1e1e1e; border-radius:12px; overflow:hidden; border:2px solid #333; cursor:pointer; transition:all 0.15s; }
+.card:hover { border-color:#666; transform:translateY(-1px); }
+.card.has-img { border-color:#06d6a0; }
+.card img { width:100%; height:110px; object-fit:cover; display:block; }
+.card .no-img { width:100%; height:110px; background:#2a2a2a; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; }
+.card .no-img .emoji { font-size:28px; }
+.card .no-img .label { font-size:10px; color:#555; }
+.card .info { padding:8px; }
+.card .name { font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card .del-btn { margin-top:6px; width:100%; background:#2a2a2a; border:1px solid #ff4757; border-radius:6px; color:#ff4757; font-size:10px; padding:4px; cursor:pointer; display:none; }
+.card.has-img .del-btn { display:block; }
+.bottom-bar { position:fixed; bottom:0; left:0; right:0; background:#1a1a1a; border-top:1px solid #333; padding:10px 16px; display:flex; gap:8px; align-items:center; }
+.bottom-bar button { background:#ff4757; border:none; border-radius:8px; color:white; padding:8px 14px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.bottom-bar .count { font-size:12px; color:#888; flex:1; }
+.modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:200; flex-direction:column; }
+.modal-bg.open { display:flex; }
+.modal-header { background:#1e1e1e; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #333; flex-shrink:0; }
+.modal-header h3 { font-size:15px; color:#ff4757; }
+.modal-header .close-btn { background:#333; border:none; border-radius:20px; color:#aaa; padding:6px 14px; font-size:12px; cursor:pointer; }
+.search-bar { background:#1a1a1a; padding:10px 16px; display:flex; gap:8px; flex-shrink:0; border-bottom:1px solid #222; }
+.search-bar input { flex:1; background:#2a2a2a; border:1.5px solid #444; border-radius:10px; padding:9px 14px; font-size:13px; color:#f0f0f0; outline:none; }
+.search-bar input:focus { border-color:#ff4757; }
+.search-bar button { background:#ff4757; border:none; border-radius:10px; color:white; padding:9px 16px; font-size:13px; cursor:pointer; white-space:nowrap; }
+.img-grid { flex:1; overflow-y:auto; padding:12px; display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; align-content:start; }
+.img-item { border-radius:10px; overflow:hidden; cursor:pointer; border:2px solid transparent; transition:all 0.15s; aspect-ratio:4/3; background:#2a2a2a; }
+.img-item:hover { border-color:#ff4757; transform:scale(1.02); }
+.img-item img { width:100%; height:100%; object-fit:cover; display:block; }
+.site-tab { background:#2a2a2a; border:1.5px solid #444; border-bottom:none; border-radius:8px 8px 0 0; color:#888; font-size:12px; padding:7px 14px; cursor:pointer; font-family:'Apple SD Gothic Neo',sans-serif; transition:all 0.15s; }
+.site-tab.active { background:#1e1e1e; border-color:#ff4757; color:#ff4757; }
+.ext-grid { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; align-items:center; gap:12px; }
+.ext-open-btn { width:100%; max-width:360px; padding:14px; border-radius:14px; border:2px solid; font-size:14px; font-weight:700; cursor:pointer; font-family:'Apple SD Gothic Neo',sans-serif; transition:all 0.2s; }
+.ext-hint { font-size:12px; color:#666; text-align:center; line-height:1.8; max-width:320px; }
+.done-modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:300; align-items:flex-end; justify-content:center; }
+.done-modal-bg.open { display:flex; }
+.done-modal { background:#1e1e1e; border-radius:20px 20px 0 0; padding:20px; width:100%; max-width:480px; }
+.done-modal h3 { font-size:15px; margin-bottom:8px; color:#06d6a0; }
+.done-modal textarea { width:100%; height:180px; background:#111; border:1px solid #444; border-radius:8px; padding:10px; font-size:11px; color:#ccc; font-family:monospace; resize:none; margin-bottom:8px; }
+.done-modal .btn-row { display:flex; gap:8px; }
+.done-modal .btn-row button { flex:1; padding:12px; border-radius:10px; border:none; font-size:13px; font-weight:700; cursor:pointer; }
+</style>
+</head>
+<body>
+<h1>🍽️ 오메추 이미지 설정</h1>
+<div class="desc">카드 클릭 → Pexels 이미지 자동 검색 → 마음에 드는 거 클릭 → 저장!</div>
+<div class="safe-badge">✅ Pexels — 상업적 무료 사용 가능</div>
+<div class="stats" id="stats">설정된 이미지: 0 / 250개</div>
+<div class="grid" id="grid"></div>
+
+<div class="bottom-bar">
+  <span class="count" id="export-count">0개 설정됨</span>
+  <button onclick="showDone()">📋 코드 내보내기</button>
+  <button onclick="clearAll()" style="background:#333;color:#aaa;">초기화</button>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal-header">
+    <h3 id="modal-title">이미지 선택</h3>
+    <button class="close-btn" onclick="closeModal()">✕ 닫기</button>
+  </div>
+  <div style="background:#161616;padding:8px 16px 0;border-bottom:1px solid #222;flex-shrink:0;display:flex;gap:6px">
+    <button id="tab-wikipedia" class="site-tab" onclick="switchTab('wikipedia')">Wikipedia</button>
+    <button id="tab-pexels" class="site-tab active" onclick="switchTab('pexels')">Pexels</button>
+    <button id="tab-unsplash" class="site-tab" onclick="switchTab('unsplash')">Unsplash</button>
+    <button id="tab-pixabay" class="site-tab" onclick="switchTab('pixabay')">Pixabay</button>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="search-input" placeholder="검색어 수정 가능" onkeydown="if(event.key==='Enter')doSearch()">
+    <button onclick="doSearch()">검색</button>
+  </div>
+  <div style="background:#1a1a1a;padding:8px 16px;border-bottom:1px solid #222;display:flex;gap:8px;align-items:center;flex-shrink:0">
+    <input type="text" id="direct-url" placeholder="또는 이미지 URL 직접 붙여넣기" 
+      style="flex:1;background:#2a2a2a;border:1.5px solid #555;border-radius:8px;padding:7px 12px;font-size:12px;color:#f0f0f0;outline:none"
+      onkeydown="if(event.key==='Enter')saveDirectUrl()"
+      onfocus="this.style.borderColor='#ff4757'" onblur="this.style.borderColor='#555'">
+    <button onclick="saveDirectUrl()" style="background:#ff4757;border:none;border-radius:8px;color:white;padding:7px 14px;font-size:12px;cursor:pointer;white-space:nowrap">URL저장</button>
+  </div>
+  <div class="img-grid" id="img-grid">
+    <div class="loading">카드를 클릭하면 이미지가 표시돼요</div>
+  </div>
+</div>
+
+<div class="done-modal-bg" id="done-modal" onclick="if(event.target===this)closeDone()">
+  <div class="done-modal">
+    <h3>✅ 저에게 이걸 붙여넣어주세요!</h3>
+    <textarea id="done-code" readonly></textarea>
+    <div class="btn-row">
+      <button onclick="copyDone()" style="background:#ff4757;color:white;">📋 복사</button>
+      <button onclick="closeDone()" style="background:#333;color:#aaa;">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MENUS = ["가자미구이","가자미찜","간장게장","갈릭버터파스타","갈매기살","갈치구이","갈치찌개","감바스","감자국","감자된장국","감자소고기찌개","감자스프","게살죽","경양식돈까스","계란국","계란볶음밥","고구마맛탕","고구마밥","고구마튀김","고구마피자","고기뷔페","고등어구이","고등어찌개","고등어찜","고추잡채","곤드레나물밥","골뱅이소면","곰탕","곱창","곱창전골","군만두","굴밥","굴비구이","굴죽","그릭요거트볼","그린커리","기스면","김말이튀김","김치돼지볶음","김치순두부","김치전","김치전골","깐쇼새우","깐풍새우","꼬리곰탕","꼬막찜","꽁치구이","꽁치찌개","꽃게된장국","꽃게찜","꽃게탕","꽃등심","꿔바로우","나가사키짬뽕","나베","나시고렝","나폴리탄스파게티","낙곱새","낙지삼겹살볶음","낙지전골","낙지찜","내장전골","냉파스타","뇨끼","단백질쉐이크","달걀찜","닭가슴살 샐러드","닭가슴살도시락","닭가슴살볶음","닭계장","닭날개구이","닭다리구이","닭똥집튀김","닭발","닭볶음","대구매운탕","대구탕","대창","대창덮밥(호르몬동)","대합죽","도토리묵밥","돈가스김밥","돈코츠라멘","동태매운탕","동태찌개","돼지갈비","돼지갈비전골","돼지국밥","돼지껍데기","돼지찌개","된장국","두루치기","두부샐러드","두부스테이크","두부청국장찌개","들깨죽","딤섬","떡만두국","라면","로제파스타","리조또","리코타치즈샐러드","마라롱샤","마라샹궈","막국수","만두국","매운족발","매운치킨","메밀소바","메추리알꼬치","명란파스타","모듬회","모츠나베","목살","문어숙회","미소라멘","미소시루","미트볼스파게티","반미","버터치킨커리","복지리탕","봉골레파스타","북경오리","북어국","분짜","불낙덮밥","비빔국수","비빔냉면","삼겹살","삼치구이","새우볶음밥","새우장덮밥","새우찜","샤오롱바오","샥슈카","선지해장국","소갈비","소고기감자죽","소고기구이","소고기국밥","소고기등심","소고기뭇국","소불고기","소불고기덮밥(규동)","소시지야채볶음","솥밥","수육","순대국밥","순대볶음","순두부찌개","스테이크덮밥","시래기된장국","시저샐러드","쌀국수","쌈밥","아귀찜","아라비아타","아보카도 토스트","아보카도샐러드","알리오올리오","알탕","야키토리","양념치킨","어묵탕","에그베네딕트","연어덮밥(사케동)","연어샐러드","연어스테이크","열무김치국수","열무냉면","오겹살","오뎅볶음","오리구이","오리죽","오마카세","오므라이스","오삼불고기","오이냉국","완탕면","우거지갈비탕","우동볶음","우럭매운탕","월남쌈","유린기","인도카레","잔치국수","잡곡밥","장어덮밥","쟁반막국수","전복버터구이","전어구이","제육덮밥","조개구이","조개탕","족발","중식볶음밥","짬뽕밥","쭈꾸미볶음","차돌박이샤브샤브","차슈덮밥","참치마요덮밥","참치샐러드","참치죽","채소볶음밥","채소죽","청국장","초밥 세트","치즈닭갈비","치즈스틱","치킨마요덮밥","치킨스테이크","치킨윙봉","치킨카레","치킨파히타","케밥","콩국수","콩나물불고기","콩비지찌개","퀘사디아","크로크무슈","크림떡볶이","크림수프","클럽샌드위치","타코야키","탄두리치킨","텐동","토마토파스타","토스트","톰얌꿍","튀김우동","팟타이","포케","프렌치토스트","피시앤칩스","하이라이스","함박스테이크","핫도그","항정살","해물볶음밥","해물순두부","해물파스타","해물파전","현미밥+된장국","홍합탕","황태해장국","회덮밥","후라이드 치킨","훈제연어샐러드","훠궈","히츠마부시"];
+
+const EN_KW = {"가자미구이":"grilled flatfish","가자미찜":"steamed flatfish","간장게장":"soy sauce marinated crab","갈릭버터파스타":"garlic butter pasta","갈매기살":"grilled pork","갈치구이":"grilled cutlassfish","갈치찌개":"fish stew korean","감바스":"gambas al ajillo shrimp","감자국":"potato soup","감자된장국":"korean soybean paste soup","감자소고기찌개":"beef potato stew","감자스프":"cream potato soup","게살죽":"crab congee porridge","경양식돈까스":"tonkatsu pork cutlet","계란국":"egg drop soup","계란볶음밥":"egg fried rice","고구마맛탕":"candied sweet potato","고구마밥":"sweet potato rice","고구마튀김":"fried sweet potato","고구마피자":"sweet potato pizza","고기뷔페":"korean bbq buffet","고등어구이":"grilled mackerel","고등어찌개":"mackerel stew","고등어찜":"steamed mackerel","고추잡채":"pepper beef stir fry","곤드레나물밥":"korean herb rice bowl","골뱅이소면":"whelk noodles","곰탕":"korean ox bone soup","곱창":"beef intestine grilled korean","곱창전골":"beef tripe hot pot","군만두":"pan fried dumplings","굴밥":"oyster rice","굴비구이":"grilled dried fish","굴죽":"oyster porridge","그릭요거트볼":"greek yogurt bowl fruit","그린커리":"thai green curry","기스면":"chinese noodle soup","김말이튀김":"fried seaweed roll","김치돼지볶음":"kimchi pork stir fry","김치순두부":"kimchi soft tofu stew","김치전":"kimchi pancake","김치전골":"kimchi hot pot","깐쇼새우":"szechuan shrimp","깐풍새우":"kung pao shrimp","꼬리곰탕":"oxtail soup korean","꼬막찜":"steamed cockles shellfish","꽁치구이":"grilled pacific saury fish","꽁치찌개":"fish stew korean","꽃게된장국":"crab soybean soup","꽃게찜":"steamed blue crab","꽃게탕":"spicy crab stew","꽃등심":"ribeye steak","꿔바로우":"sweet sour pork chinese","나가사키짬뽕":"champon noodles japanese","나베":"japanese hot pot nabemono","나시고렝":"nasi goreng fried rice","나폴리탄스파게티":"ketchup spaghetti","낙곱새":"spicy korean stew seafood","낙지삼겹살볶음":"octopus pork stir fry","낙지전골":"octopus hot pot","낙지찜":"steamed spicy octopus","내장전골":"beef offal hot pot","냉파스타":"cold pasta salad","뇨끼":"gnocchi","단백질쉐이크":"protein shake smoothie","달걀찜":"korean steamed egg custard","닭가슴살 샐러드":"chicken breast salad healthy","닭가슴살도시락":"chicken breast meal prep","닭가슴살볶음":"chicken breast stir fry","닭계장":"spicy chicken soup korean","닭날개구이":"grilled chicken wings","닭다리구이":"grilled chicken drumstick","닭똥집튀김":"fried chicken gizzard","닭발":"spicy chicken feet korean","닭볶음":"braised chicken stew","대구매운탕":"spicy cod fish soup","대구탕":"cod fish soup korean","대창":"beef intestine korean grilled","대창덮밥(호르몬동)":"beef intestine rice bowl","대합죽":"clam porridge","도토리묵밥":"acorn jelly rice bowl","돈가스김밥":"tonkatsu kimbap roll","돈코츠라멘":"tonkotsu ramen pork bone soup","동태매운탕":"spicy pollock soup korean","동태찌개":"pollock stew korean","돼지갈비":"korean pork ribs bbq grilled","돼지갈비전골":"pork rib hot pot","돼지국밥":"pork rice soup korean","돼지껍데기":"crispy pork skin","돼지찌개":"pork stew korean","된장국":"korean soybean paste soup","두루치기":"pork kimchi stir fry","두부샐러드":"tofu salad fresh","두부스테이크":"pan fried tofu steak","두부청국장찌개":"fermented soybean stew tofu","들깨죽":"perilla seed porridge","딤섬":"dim sum dumplings chinese","떡만두국":"rice cake dumpling soup korean","라면":"korean ramen noodles soup","로제파스타":"rose cream pasta pink","리조또":"creamy risotto italian","리코타치즈샐러드":"ricotta cheese salad","마라롱샤":"mala spicy crayfish chinese","마라샹궈":"mala dry pot spicy chinese","막국수":"korean buckwheat cold noodles","만두국":"korean dumpling soup","매운족발":"spicy braised pork feet","매운치킨":"spicy fried chicken","메밀소바":"soba buckwheat noodles cold","메추리알꼬치":"quail egg skewer street food","명란파스타":"mentaiko roe pasta","모듬회":"assorted sashimi platter","모츠나베":"japanese offal hot pot","목살":"grilled pork neck steak","문어숙회":"blanched octopus sliced","미소라멘":"miso ramen japanese noodles","미소시루":"japanese miso soup","미트볼스파게티":"spaghetti meatballs tomato","반미":"banh mi vietnamese sandwich","버터치킨커리":"butter chicken curry indian","복지리탕":"blowfish soup korean","봉골레파스타":"spaghetti vongole clam pasta","북경오리":"peking duck chinese roasted","북어국":"dried pollack soup korean","분짜":"bun cha vietnamese noodles","불낙덮밥":"beef octopus rice bowl spicy","비빔국수":"spicy mixed noodles korean","비빔냉면":"spicy cold noodles korean","삼겹살":"samgyeopsal grilled pork belly","삼치구이":"grilled spanish mackerel","새우볶음밥":"shrimp fried rice","새우장덮밥":"soy marinated shrimp rice bowl","새우찜":"steamed shrimp seafood","샤오롱바오":"xiaolongbao soup dumpling","샥슈카":"shakshuka eggs tomato","선지해장국":"blood sausage hangover soup","소갈비":"korean beef short ribs grilled","소고기감자죽":"beef potato porridge congee","소고기구이":"grilled beef korean bbq","소고기국밥":"beef rice soup korean","소고기등심":"sirloin steak grilled","소고기뭇국":"beef radish soup","소불고기":"bulgogi korean beef grilled","소불고기덮밥(규동)":"gyudon beef rice bowl japanese","소시지야채볶음":"sausage vegetable stir fry","솥밥":"korean stone pot rice dolsot","수육":"boiled pork belly slices","순대국밥":"blood sausage soup rice korean","순대볶음":"stir fried blood sausage korean","순두부찌개":"soft tofu stew korean spicy","스테이크덮밥":"steak rice bowl","시래기된장국":"dried radish leaf soybean soup","시저샐러드":"caesar salad crispy","쌀국수":"pho vietnamese rice noodle soup","쌈밥":"korean lettuce wrap rice ssam","아귀찜":"spicy monkfish stew korean","아라비아타":"arrabbiata spicy tomato pasta","아보카도 토스트":"avocado toast brunch","아보카도샐러드":"avocado salad healthy","알리오올리오":"aglio olio garlic pasta olive oil","알탕":"spicy fish roe soup korean","야키토리":"yakitori chicken skewer japanese","양념치킨":"korean sweet spicy chicken yangnyeom","어묵탕":"fish cake soup korean oden","에그베네딕트":"eggs benedict hollandaise","연어덮밥(사케동)":"salmon donburi rice bowl","연어샐러드":"salmon salad fresh","연어스테이크":"salmon steak grilled","열무김치국수":"radish kimchi noodles","열무냉면":"radish cold noodles korean","오겹살":"grilled pork belly korean","오뎅볶음":"fish cake stir fry korean","오리구이":"roasted duck crispy","오리죽":"duck porridge congee","오마카세":"omakase sushi japanese","오므라이스":"omurice japanese rice omelette","오삼불고기":"squid pork stir fry spicy","오이냉국":"cold cucumber soup refreshing","완탕면":"wonton noodle soup chinese","우거지갈비탕":"cabbage beef rib soup korean","우동볶음":"stir fried udon noodles","우럭매운탕":"spicy rockfish soup korean","월남쌈":"vietnamese fresh spring rolls","유린기":"chinese crispy chicken sauce","인도카레":"indian curry spices","잔치국수":"korean warm noodle soup janchi","잡곡밥":"mixed grain rice healthy","장어덮밥":"eel rice bowl unaju japanese","쟁반막국수":"large bowl buckwheat noodles","전복버터구이":"butter grilled abalone","전어구이":"grilled gizzard shad fish","제육덮밥":"spicy pork rice bowl korean","조개구이":"grilled clams shellfish","조개탕":"clam soup korean","족발":"braised pork feet korean jokbal","중식볶음밥":"chinese fried rice wok","짬뽕밥":"spicy seafood noodle rice","쭈꾸미볶음":"spicy octopus stir fry korean","차돌박이샤브샤브":"brisket shabu shabu hotpot","차슈덮밥":"chashu pork rice bowl ramen","참치마요덮밥":"tuna mayo rice bowl","참치샐러드":"tuna salad","참치죽":"tuna rice congee porridge","채소볶음밥":"vegetable fried rice","채소죽":"vegetable porridge healthy","청국장":"cheonggukjang fermented soybean stew","초밥 세트":"sushi set platter japanese","치즈닭갈비":"cheese dak galbi korean","치즈스틱":"mozzarella cheese sticks fried","치킨마요덮밥":"chicken mayo rice bowl","치킨스테이크":"chicken steak grilled","치킨윙봉":"buffalo chicken wings","치킨카레":"chicken curry rice","치킨파히타":"chicken fajita mexican","케밥":"kebab grilled meat skewer","콩국수":"cold soy milk noodles korean","콩나물불고기":"bean sprout bulgogi korean","콩비지찌개":"soybean pulp stew korean","퀘사디아":"quesadilla cheese mexican","크로크무슈":"croque monsieur french sandwich","크림떡볶이":"cream sauce tteokbokki korean","크림수프":"cream soup velvety","클럽샌드위치":"club sandwich layers","타코야키":"takoyaki octopus balls japanese","탄두리치킨":"tandoori chicken indian","텐동":"tempura rice bowl tendon japanese","토마토파스타":"tomato pasta italian","토스트":"toast breakfast egg","톰얌꿍":"tom yum soup thai shrimp","튀김우동":"tempura udon noodles","팟타이":"pad thai noodles thai","포케":"poke bowl hawaii","프렌치토스트":"french toast breakfast syrup","피시앤칩스":"fish and chips british","하이라이스":"hayashi rice japanese stew","함박스테이크":"hamburg steak demi glace","핫도그":"hot dog sausage","항정살":"grilled pork jowl korean","해물볶음밥":"seafood fried rice","해물순두부":"seafood soft tofu stew","해물파스타":"seafood pasta","해물파전":"seafood pancake korean pajeon","현미밥+된장국":"brown rice miso soup","홍합탕":"mussel soup broth","황태해장국":"dried pollack hangover soup","회덮밥":"raw fish rice bowl korean","후라이드 치킨":"crispy fried chicken","훈제연어샐러드":"smoked salmon salad","훠궈":"chinese hot pot steamboat","히츠마부시":"hitsumabushi eel rice japanese"};
+
+const MENU_WIKI = {"가라아게":"가라아게","간장치킨":"간장치킨","간자장":"짜장면","갈비찜":"갈비찜","갈비탕":"갈비탕","감자옹심이":"감자옹심이","감자튀김":"감자튀김","감자탕":"감자탕","감자전":"감자전","고기만두":"만두","굴국밥":"굴국밥","규카츠":"규카츠","그라탱":"그라탱","규동":"규동","김밥":"김밥","김치만두":"만두","김치김밥":"김밥","김치볶음밥":"김치볶음밥","김치찌개":"김치찌개","김치찜":"김치찜","까르보나라":"카르보나라","깐풍기":"깐풍기","나물비빔밥":"비빔밥","나초":"나초","낙지볶음":"낙지볶음","날치알김밥":"김밥","냉우동":"우동","닭강정":"닭강정","닭가슴살타코":"타코","닭갈비":"닭갈비","닭고기덮밥(오야코동)":"오야코동","닭고기탕수":"탕수육","닭꼬치":"닭꼬치","닭똥집볶음":"닭똥집","닭볶음탕":"닭볶음탕","닭죽":"닭죽","도가니탕":"도가니탕","돈까스덮밥(가츠동)":"가츠동","돼지불고기":"불고기","된장찌개":"된장찌개","두부김치":"두부김치","떡갈비":"떡갈비","떡국":"떡국","라볶이":"라볶이","떡볶이":"떡볶이","마라탕":"마라탕","마파두부":"마파두부","막창":"막창","모듬떡국":"떡국","물냉면":"냉면","미역국":"미역국","보쌈":"보쌈","부대찌개":"부대찌개","부리토":"Burrito","불고기 피자":"피자","붓카케우동":"우동","불고기버거":"Hamburger","비빔밥":"비빔밥","삼계탕":"삼계탕","새우버거":"Hamburger","설렁탕":"설렁탕","소갈비찜":"갈비찜","소갈비탕":"갈비탕","소고기떡국":"떡국","소고기미역국":"미역국","소고기버섯죽":"죽","소유라멘":"라멘","수제비":"수제비","순대":"순대","스테이크":"Steak","스키야키":"스키야키","시오라멘":"라멘","스팸마요주먹밥":"주먹밥","알밥":"알밥","애호박죽":"호박죽","양장피":"양장피","오믈렛":"Omelette","오징어볶음":"오징어볶음","오코노미야키":"오코노미야키","육개장":"육개장","육회":"육회","일식돈까스":"돈가스","잡채":"잡채","잣죽":"잣죽","전복죽":"전복죽","제육볶음":"제육볶음","짬뽕":"짬뽕","짜장면":"짜장면","쫄면":"쫄면","추어탕":"추어탕","치즈버거":"Cheeseburger","치킨버거":"Chicken_sandwich","카레라이스":"카레라이스","칼국수":"칼국수","콤비네이션피자":"피자","콩나물국밥":"콩나물국밥","타코":"Taco","탕수육":"탕수육","파닭":"파닭","파에야":"Paella","팔보채":"팔보채","팥죽":"팥죽","평양냉면":"평양냉면","팬케이크":"Pancake","페퍼로니 피자":"피자","포테이토피자":"피자","하와이안피자":"피자","해장국":"해장국","호박죽":"호박죽"};
+
+
+let imgMap = JSON.parse(localStorage.getItem('omechuImgMap') || '{}');
+let currentMenu = null;
+
+function updateStats() {
+  const count = Object.keys(imgMap).length;
+  document.getElementById('stats').textContent = `설정된 이미지: ${count} / ${MENUS.length}개`;
+  document.getElementById('export-count').textContent = `${count}개 설정됨`;
+}
+
+function renderCard(name, i) {
+  const url = imgMap[name];
+  const card = document.createElement('div');
+  card.className = 'card' + (url ? ' has-img' : '');
+  card.id = `card-${i}`;
+  card.onclick = () => openModal(name);
+  const imgHtml = url
+    ? `<img src="${url}" alt="${name}" onerror="this.style.display='none'">`
+    : `<div class="no-img"><span class="emoji">🍽️</span><span class="label">클릭해서 선택</span></div>`;
+  card.innerHTML = `${imgHtml}
+    <div class="info">
+      <div class="name">${name}</div>
+      ${url ? `<button class="del-btn" onclick="event.stopPropagation();deleteImg('${name.replace(/'/g,"\\'")}',${i})">✕ 삭제</button>` : ''}
+    </div>`;
+  return card;
+}
+
+function init() {
+  const grid = document.getElementById('grid');
+  MENUS.forEach((name, i) => grid.appendChild(renderCard(name, i)));
+  updateStats();
+}
+
+let currentTab = 'pexels';
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.site-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  const grid = document.getElementById('img-grid');
+  grid.style.cssText = 'display:grid;flex-direction:initial;align-items:initial;padding:12px;gap:8px;';
+  const kw = document.getElementById('search-input').value.trim();
+  searchImages(kw, tab);
+}
+
+async function openModal(name) {
+  currentMenu = name;
+  currentTab = 'wikipedia';
+  document.querySelectorAll('.site-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-wikipedia').classList.add('active');
+  document.getElementById('modal-title').textContent = `🖼️ ${name}`;
+  const wikiKw = MENU_WIKI[name] || EN_KW[name] || name;
+  document.getElementById('search-input').value = wikiKw;
+  document.getElementById('direct-url').value = '';
+  document.getElementById('img-grid').style.cssText = 'display:grid;padding:12px;gap:8px;';
+  document.getElementById('modal').classList.add('open');
+  await searchImages(wikiKw, 'wikipedia');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  currentMenu = null;
+}
+
+async function doSearch() {
+  const q = document.getElementById('search-input').value.trim();
+  if (!q) return;
+  await searchImages(q, currentTab);
+}
+
+async function searchImages(query, site = 'pexels') {
+  const grid = document.getElementById('img-grid');
+  grid.innerHTML = '<div class="loading">🔍 검색 중...</div>';
+  try {
+    let photos = [];
+
+    if (site === 'pexels') {
+      const res = await fetch(
+        `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=20&orientation=landscape`,
+        { headers: { Authorization: 'YFgee7RgZYmjnYKlQsVpa7AeE0QWO2o4rNcS1qXJQ0TjmrfAM14GtY3s' } }
+      );
+      const data = await res.json();
+      photos = (data.photos || []).map(p => ({ medium: p.src.medium, large: p.src.large }));
+
+    } else if (site === 'unsplash') {
+      const res = await fetch(
+        `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=20&orientation=landscape`,
+        { headers: { Authorization: 'Client-ID U-qCCdy0U4XaobKWxKWWa8x4N2x_Km6UM4jn3T932_k' } }
+      );
+      const data = await res.json();
+      photos = (data.results || []).map(p => ({ medium: p.urls.small, large: p.urls.regular }));
+
+    } else if (site === 'pixabay') {
+      const res = await fetch(
+        `https://pixabay.com/api/?key=55591606-554d57e4cfb9d6d994e87a6ba&q=${encodeURIComponent(query)}&per_page=20&image_type=photo&orientation=horizontal`
+      );
+      const data = await res.json();
+      photos = (data.hits || []).map(p => ({ medium: p.webformatURL, large: p.webformatURL }));
+
+    } else if (site === 'wikipedia') {
+      const tryWiki = async (lang, t) => {
+        const res = await fetch(
+          `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(t)}&prop=pageimages&format=json&pithumbsize=800&origin=*`
+        );
+        const data = await res.json();
+        const page = Object.values(data.query.pages)[0];
+        return page.thumbnail?.source || null;
+      };
+      const isEng = /^[A-Z]/.test(query);
+      const url = isEng ? await tryWiki('en', query) : (await tryWiki('ko', query) || await tryWiki('en', query));
+      photos = url ? [{ medium: url, large: url }] : [];
+    }
+
+    if (photos.length === 0) {
+      grid.innerHTML = `<div class="loading">이미지를 찾지 못했어요 😢<br>검색어를 바꿔보세요</div>`;
+      return;
+    }
+    grid.innerHTML = '';
+    photos.forEach(photo => {
+      const div = document.createElement('div');
+      div.className = 'img-item';
+      div.innerHTML = `<img src="${photo.medium}" loading="lazy">`;
+      div.onclick = () => selectImg(photo.large);
+      grid.appendChild(div);
+    });
+  } catch(e) {
+    grid.innerHTML = `<div class="loading">오류가 발생했어요 😢<br>${e.message}</div>`;
+  }
+}
+
+function saveDirectUrl() {
+  const url = document.getElementById('direct-url').value.trim();
+  if (!url || !url.startsWith('http')) { alert('올바른 URL을 입력해주세요'); return; }
+  if (!currentMenu) return;
+  selectImg(url);
+  document.getElementById('direct-url').value = '';
+}
+
+function selectImg(url) {
+  if (!currentMenu) return;
+  imgMap[currentMenu] = url;
+  localStorage.setItem('omechuImgMap', JSON.stringify(imgMap));
+  const idx = MENUS.indexOf(currentMenu);
+  document.getElementById(`card-${idx}`).replaceWith(renderCard(currentMenu, idx));
+  updateStats();
+  closeModal();
+}
+
+function deleteImg(name, i) {
+  delete imgMap[name];
+  localStorage.setItem('omechuImgMap', JSON.stringify(imgMap));
+  document.getElementById(`card-${i}`).replaceWith(renderCard(name, i));
+  updateStats();
+}
+
+function showDone() {
+  const lines = Object.entries(imgMap).map(([k,v]) => `  '${k}':'${v}'`).join(',\n');
+  document.getElementById('done-code').value = lines || '(아직 없어요)';
+  document.getElementById('done-modal').classList.add('open');
+}
+
+function closeDone() {
+  document.getElementById('done-modal').classList.remove('open');
+}
+
+function copyDone() {
+  navigator.clipboard.writeText(document.getElementById('done-code').value)
+    .then(() => alert('복사됐어요! 저에게 붙여넣어주세요.'));
+}
+
+function clearAll() {
+  if (!confirm('전체 초기화할까요?')) return;
+  imgMap = {};
+  localStorage.removeItem('omechuImgMap');
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  MENUS.forEach((name, i) => grid.appendChild(renderCard(name, i)));
+  updateStats();
+}
+
+init();
+</script>
+</body>
+</html>
